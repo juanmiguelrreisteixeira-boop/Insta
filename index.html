@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>ULTRA PANEL</title>
+
+<style>
+body{
+  margin:0;
+  background:#050505;
+  font-family:Arial;
+  color:white;
+  overflow:hidden;
+}
+
+/* FUNDO ANIMADO */
+body::before{
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle, rgba(0,255,255,0.15), transparent 60%);
+  animation:moveBg 10s linear infinite;
+}
+@keyframes moveBg{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(-20%,-20%)}
+  100%{transform:translate(0,0)}
+}
+
+/* LOGIN */
+#login{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  backdrop-filter:blur(10px);
+  background:rgba(0,0,0,0.6);
+  border:1px solid cyan;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 0 20px cyan;
+  text-align:center;
+}
+
+input,button{
+  width:90%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+}
+
+button{
+  background:linear-gradient(45deg, cyan, purple);
+  color:white;
+}
+
+/* BOLINHA */
+#bubble{
+  position:fixed;
+  width:70px;height:70px;
+  border-radius:50%;
+  overflow:hidden;
+  display:none;
+  left:30px;top:120px;
+  box-shadow:0 0 20px cyan;
+  z-index:999;
+  transition:0.2s;
+}
+#bubble img{width:100%;height:100%;}
+
+/* MENU */
+#menu{
+  position:fixed;
+  width:270px;
+  backdrop-filter:blur(12px);
+  background:rgba(0,0,0,0.7);
+  border-radius:15px;
+  border:1px solid cyan;
+  padding:10px;
+  display:none;
+  box-shadow:0 0 25px cyan;
+  transform:scale(0.8);
+  opacity:0;
+  transition:0.2s;
+}
+
+#menu.show{
+  transform:scale(1);
+  opacity:1;
+}
+
+/* TABS */
+.tabs{display:flex;}
+.tab{flex:1;text-align:center;padding:5px;cursor:pointer;}
+.activeTab{border-bottom:2px solid cyan;}
+
+.content{display:none;}
+.activeContent{display:block;}
+
+/* BOTÕES */
+.btn{
+  width:100%;
+  margin-top:6px;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid cyan;
+  background:transparent;
+  color:white;
+  transition:0.2s;
+}
+.btn.active{
+  background:cyan;
+  color:black;
+}
+
+/* FOV */
+#fov{
+  position:fixed;
+  width:100vw;height:100vw;
+  border:3px solid red;
+  border-radius:50%;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  display:none;
+  animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{
+  from{box-shadow:0 0 10px red;}
+  to{box-shadow:0 0 40px red;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="login">
+  <h3>ENTER KEY</h3>
+  <input id="keyInput">
+  <button onclick="loginUser()">ENTRAR</button>
+</div>
+
+<div id="bubble">
+  <img src="https://i.imgur.com/6VBx3io.jpeg">
+</div>
+
+<div id="menu">
+  <div class="tabs">
+    <div class="tab activeTab" onclick="tab(0)">HOME</div>
+    <div class="tab" onclick="tab(1)">VISUAL</div>
+    <div class="tab" onclick="tab(2)">CONFIG</div>
+  </div>
+
+  <div class="content activeContent">
+    <button class="btn" onclick="toggle(this)">AIM</button>
+    <button class="btn" onclick="toggleFov(this)">FOV</button>
+    <input type="range" min="100" max="1000" oninput="resizeFov(this.value)">
+  </div>
+
+  <div class="content">
+    <button class="btn" onclick="toggleHide(this)">ESCONDER</button>
+  </div>
+
+  <div class="content">
+    <p>ULTRA MODE ATIVO 😈</p>
+  </div>
+</div>
+
+<div id="fov"></div>
+
+<script>
+
+function loginUser(){
+  if(keyInput.value==="Juan.xiter"){
+    login.style.display="none";
+    bubble.style.display="block";
+  }
+}
+
+/* DRAG */
+let drag=false,ox,oy;
+bubble.onmousedown=e=>{
+  drag=true;
+  let r=bubble.getBoundingClientRect();
+  ox=e.clientX-r.left;
+  oy=e.clientY-r.top;
+}
+document.onmousemove=e=>{
+  if(!drag)return;
+  bubble.style.left=(e.clientX-ox)+"px";
+  bubble.style.top=(e.clientY-oy)+"px";
+}
+document.onmouseup=()=>{drag=false}
+
+/* MENU */
+bubble.onclick=()=>{
+  let r=bubble.getBoundingClientRect();
+  menu.style.display="block";
+  menu.style.left=(r.right+10)+"px";
+  menu.style.top=r.top+"px";
+  setTimeout(()=>menu.classList.add("show"),10);
+}
+
+/* TABS */
+function tab(i){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("activeTab"));
+  document.querySelectorAll(".content").forEach(c=>c.classList.remove("activeContent"));
+  document.querySelectorAll(".tab")[i].classList.add("activeTab");
+  document.querySelectorAll(".content")[i].classList.add("activeContent");
+}
+
+/* TOGGLE */
+function toggle(btn){btn.classList.toggle("active");}
+
+/* FOV */
+function toggleFov(btn){
+  btn.classList.toggle("active");
+  fov.style.display = btn.classList.contains("active") ? "block":"none";
+}
+function resizeFov(v){
+  fov.style.width=v+"px";
+  fov.style.height=v+"px";
+}
+
+/* ESCONDER */
+let hide=false;
+function toggleHide(btn){
+  hide=!hide;
+  bubble.style.opacity=hide?0:1;
+}
+
+</script>
+
+</body>
+</html>
